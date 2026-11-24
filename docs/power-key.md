@@ -320,16 +320,16 @@ hall0 约半开 **45°** 就触发，因此关屏可能偏早；hall2 同时被�
 `/run/systemd/logind.conf.d/` 是标准路径，持久覆盖应放在 `/etc/systemd/logind.conf.d/`，
 同名文件优先于运行时版本。守护进程同时把两项 GNOME 合盖动作设为 nothing。
 用上文 stop/mask 可关闭自定义处理，但停止/退出/ExecStopPost 会还原保存值：
-**若原值为 suspend，还原后合盖可能触发尚未验证的休眠（U），logind 自身的 ignore
+**若原值为 suspend，还原后合盖可能触发尚未验证的自动／合盖休眠（U），logind 自身的 ignore
 不能保证拦住 GNOME 的请求。** 会话总线或后端失效时还原也不能保证成功。
 
 已在一台平板上验证（H + R，2026-11-08）：11 次开合无失败、触摸恢复、贴笔不关屏、合盖时电源键可唤醒、全程无 suspend 日志；本机的三段磁性皮套只要最靠近屏幕的一段（约三分之一）贴下就关屏。启动时盖子已合上的同步、触摸唤醒已关屏仍未验证（**U**）。
 
 ## Lid behavior after stopping / 停止后的合盖行为
 
-s2idle has not been validated. A successful stop restores the saved GNOME lid actions, commonly the default `suspend`; it does not force them to stay `nothing`. With those settings restored, closing the cover can request an unverified suspend path even though logind's package drop-in remains installed. Check the saved/restored settings before closing the cover after disabling this helper; restoration failures retain the U boundary described above.
+Automatic and lid-triggered suspend have not been validated (only manual battery-only s2idle has scoped one-tablet evidence, and suspend while charging is unsupported). A successful stop restores the saved GNOME lid actions, commonly the default `suspend`; it does not force them to stay `nothing`. With those settings restored, closing the cover can request an unverified automatic suspend path even though logind's package drop-in remains installed. Check the saved/restored settings before closing the cover after disabling this helper; restoration failures retain the U boundary described above.
 
-s2idle 未验证。正常停止会还原保存的 GNOME 合盖动作，通常为默认 `suspend`，不会继续强制 `nothing`。即使 logind 包内 drop-in 仍在，还原后合盖也可能请求未验证的休眠；停用后先核对实际保存／还原值，再合盖。还原失败仍按上文 U 边界处理。
+自动挂起与合盖触发挂起尚未验证（仅电池手动 s2idle 有单机有限记录，且插电挂起不受支持）。正常停止会还原保存的 GNOME 合盖动作，通常为默认 `suspend`，不会继续强制 `nothing`。即使 logind 包内 drop-in 仍在，还原后合盖也可能请求未验证的自动休眠；停用后先核对实际保存／还原值，再合盖。还原失败仍按上文 U 边界处理。
 
 
 ## Display recovery / 黑屏自动恢复
